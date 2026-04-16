@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Electricity Usage Risk Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .button-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #667eea;
+        }
+
+        .button-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .prediction-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .prediction-result h3 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .prediction-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .confidence {
+            font-size: 1.1em;
+            margin-top: 15px;
+        }
+
+        .probability-chart {
+            margin-top: 15px;
+        }
+
+        .probability-bar {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .probability-label {
+            flex: 0 0 150px;
+            font-size: 0.9em;
+        }
+
+        .probability-bar-container {
+            flex: 1;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .probability-bar-fill {
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            transition: width 0.3s ease;
+        }
+
+        .recommendations {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendations h3 {
+            color: #667eea;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .status-good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .category-recommendations {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        .category-recommendations h4 {
+            color: #333;
+            margin: 10px 0 5px 0;
+            font-size: 0.95em;
+        }
+
+        .category-recommendations ul {
+            list-style: none;
+            margin-left: 0;
+            padding-left: 0;
+        }
+
+        .category-recommendations li {
+            color: #555;
+            margin: 5px 0;
+            padding-left: 20px;
+            position: relative;
+            font-size: 0.9em;
+        }
+
+        .category-recommendations li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .insights {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .insights h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .insights li {
+            color: #856404;
+            margin: 5px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-box h4 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-message.success {
+            display: block;
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            display: block;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-message.info {
+            display: block;
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loader {
+            display: none;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Smart Electricity Usage Risk Predictor</h1>
+            <p>Intelligent System for Predicting Consumption & Energy-Saving Recommendations</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Setup Section -->
+            <div class="card">
+                <h2>🔧 Setup & Training</h2>
+                
+                <div id="setupStatus" class="status-message"></div>
+
+                <div class="form-group">
+                    <label for="numSamples">Number of Samples for Dataset:</label>
+                    <input type="number" id="numSamples" min="100" max="5000" value="500">
+                </div>
+
+                <div class="button-group">
+                    <button onclick="generateData()">📊 Generate Data</button>
+                    <button class="button-secondary" onclick="trainModel()">🤖 Train Model</button>
+                </div>
+
+                <button onclick="evaluateModel()" style="margin-top: 15px;">📈 Evaluate Model</button>
+
+                <div id="trainingResults"></div>
+            </div>
+
+            <!-- Prediction Section -->
+            <div class="card">
+                <h2>💡 Make Prediction</h2>
+                
+                <div id="predictionStatus" class="status-message"></div>
+
+                <h3>Enter Your Electricity Usage Details:</h3>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="hoursPerDay">Hours Per Day (1-12):</label>
+                        <input type="number" id="hoursPerDay" min="1" max="12" step="0.5" value="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="numAppliances">Number of Appliances (2-15):</label>
+                        <input type="number" id="numAppliances" min="2" max="15" value="5" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="applianceType">Appliance Type:</label>
+                        <select id="applianceType" required>
+                            <option value="AC">AC</option>
+                            <option value="Fan">Fan</option>
+                            <option value="TV">TV</option>
+                            <option value="PC">PC</option>
+                            <option value="Refrigerator">Refrigerator</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="previousBill">Previous Bill ($):</label>
+                        <input type="number" id="previousBill" min="100" max="10000" step="50" value="2000" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="numAircon">Number of AC Units (0-5):</label>
+                        <input type="number" id="numAircon" min="0" max="5" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="numFans">Number of Fans (0-8):</label>
+                        <input type="number" id="numFans" min="0" max="8" value="2" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="highPowerUsage">High Power Usage:</label>
+                        <select id="highPowerUsage" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="usageTime">Usage Time:</label>
+                        <select id="usageTime" required>
+                            <option value="Day">Day</option>
+                            <option value="Night">Night</option>
+                            <option value="Whole Day">Whole Day</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="householdSize">Household Size (1-8):</label>
+                        <input type="number" id="householdSize" min="1" max="8" value="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="energySavingAppliances">Energy-Saving Appliances:</label>
+                        <select id="energySavingAppliances" required>
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="makePrediction()" style="margin-top: 15px;">🔮 Predict Now</button>
+
+                <div id="predictionResults"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-section">
+            <div class="card">
+                <div id="predictionContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show status message
+        function showStatus(elementId, message, type) {
+            const statusDiv = document.getElementById(elementId);
+            statusDiv.textContent = message;
+            statusDiv.className = `status-message ${type}`;
+        }
+
+        // Generate synthetic data
+        async function generateData() {
+            const numSamples = document.getElementById('numSamples').value;
+            
+            showStatus('setupStatus', 'Generating dataset...', 'info');
+            
+            try {
+                const response = await fetch('/api/generate-data', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ num_samples: parseInt(numSamples) })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('setupStatus', `✅ ${data.message}`, 'success');
+                    displayDatasetInfo(data);
+                } else {
+                    showStatus('setupStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('setupStatus', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Display dataset information
+        function displayDatasetInfo(data) {
+            const resultsDiv = document.getElementById('trainingResults');
+            let html = '<div class="stats-grid">';
+            html += `<div class="stat-box"><h4>Dataset Shape</h4><div class="stat-value">${data.dataset_shape[0]} x ${data.dataset_shape[1]}</div></div>`;
+            html += `<div class="stat-box"><h4>Training Set</h4><div class="stat-value">${data.train_shape[0]}</div></div>`;
+            html += `<div class="stat-box"><h4>Test Set</h4><div class="stat-value">${data.test_shape[0]}</div></div>`;
+            html += '</div>';
+            html += '<div class="stats-grid" style="margin-top: 15px;">';
+            html += `<div class="stat-box"><h4>Normal Consumption</h4><div class="stat-value">${data.target_distribution[0] || 0}</div></div>`;
+            html += `<div class="stat-box"><h4>High Consumption</h4><div class="stat-value">${data.target_distribution[1] || 0}</div></div>`;
+            html += '</div>';
+            resultsDiv.innerHTML = html;
+        }
+
+        // Train model
+        async function trainModel() {
+            showStatus('setupStatus', 'Training model...', 'info');
+            
+            try {
+                const response = await fetch('/api/train-model', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('setupStatus', `✅ ${data.message} | Training Accuracy: ${(data.train_accuracy * 100).toFixed(2)}%`, 'success');
+                } else {
+                    showStatus('setupStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('setupStatus', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Evaluate model
+        async function evaluateModel() {
+            showStatus('setupStatus', 'Evaluating model...', 'info');
+            
+            try {
+                const response = await fetch('/api/evaluate-model', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const confMatrix = data.confusion_matrix;
+                    const results = `
+                        <div style="margin-top: 15px;">
+                            <h3>Model Evaluation Results</h3>
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <h4>Accuracy</h4>
+                                    <div class="stat-value">${(data.accuracy * 100).toFixed(2)}%</div>
+                                </div>
+                                <div class="stat-box">
+                                    <h4>Precision</h4>
+                                    <div class="stat-value">${(data.precision * 100).toFixed(2)}%</div>
+                                </div>
+                                <div class="stat-box">
+                                    <h4>Recall</h4>
+                                    <div class="stat-value">${(data.recall * 100).toFixed(2)}%</div>
+                                </div>
+                                <div class="stat-box">
+                                    <h4>F1-Score</h4>
+                                    <div class="stat-value">${(data.f1_score * 100).toFixed(2)}%</div>
+                                </div>
+                            </div>
+                            <p style="margin-top: 10px; color: #666;">
+                                Confusion Matrix: [${confMatrix[0]}] [${confMatrix[1]}]
+                            </p>
+                        </div>
+                    `;
+                    document.getElementById('trainingResults').innerHTML = results;
+                    showStatus('setupStatus', '✅ Model evaluated successfully', 'success');
+                } else {
+                    showStatus('setupStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('setupStatus', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Make prediction
+        async function makePrediction() {
+            showStatus('predictionStatus', 'Making prediction...', 'info');
+            
+            const features = {
+                hours_per_day: document.getElementById('hoursPerDay').value,
+                num_appliances: document.getElementById('numAppliances').value,
+                appliance_type: document.getElementById('applianceType').value,
+                previous_bill: document.getElementById('previousBill').value,
+                num_aircon: document.getElementById('numAircon').value,
+                num_fans: document.getElementById('numFans').value,
+                high_power_usage: document.getElementById('highPowerUsage').value,
+                usage_time: document.getElementById('usageTime').value,
+                household_size: document.getElementById('householdSize').value,
+                energy_saving_appliances: document.getElementById('energySavingAppliances').value
+            };
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(features)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('predictionStatus', '✅ Prediction completed', 'success');
+                    displayPredictionResults(data);
+                    document.getElementById('resultsSection').classList.add('active');
+                } else {
+                    showStatus('predictionStatus', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus('predictionStatus', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Display prediction results
+        function displayPredictionResults(data) {
+            const statusBadge = data.prediction.includes('High') ? 'status-danger' : 'status-good';
+            const statusText = data.prediction.includes('High') ? '⚠️ HIGH ALERT' : '✅ NORMAL';
+            
+            let html = `
+                <h2>🔮 Prediction Results</h2>
+                <div class="prediction-result">
+                    <div class="status-badge ${statusBadge}">${statusText}</div>
+                    <h3>Prediction</h3>
+                    <div class="prediction-value">${data.prediction}</div>
+                    <div class="confidence">
+                        Confidence: <strong>${data.confidence.toFixed(2)}%</strong>
+                    </div>
+                    <div class="probability-chart">
+                        <div class="probability-bar">
+                            <div class="probability-label">Normal</div>
+                            <div class="probability-bar-container">
+                                <div class="probability-bar-fill" style="width: ${data.probability_normal}%"></div>
+                            </div>
+                            <div style="margin-left: 10px; font-size: 0.9em; min-width: 50px;">${data.probability_normal.toFixed(1)}%</div>
+                        </div>
+                        <div class="probability-bar">
+                            <div class="probability-label">High</div>
+                            <div class="probability-bar-container">
+                                <div class="probability-bar-fill" style="width: ${data.probability_high}%"></div>
+                            </div>
+                            <div style="margin-left: 10px; font-size: 0.9em; min-width: 50px;">${data.probability_high.toFixed(1)}%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Add recommendations
+            const recs = data.recommendations;
+            html += `
+                <div class="recommendations">
+                    <h3>${recs.status}</h3>
+                    <p><strong>${recs.message}</strong></p>
+            `;
+
+            if (recs.priority_actions) {
+                html += '<h4>⚡ Priority Actions:</h4><ul>';
+                recs.priority_actions.forEach(action => {
+                    html += `<li>${action}</li>`;
+                });
+                html += '</ul>';
+            }
+
+            if (recs.specific_insights && recs.specific_insights.length > 0) {
+                html += '<div class="insights"><h4>🔍 Specific Insights:</h4><ul>';
+                recs.specific_insights.forEach(insight => {
+                    html += `<li>${insight}</li>`;
+                });
+                html += '</ul></div>';
+            }
+
+            if (recs.suggestions) {
+                html += '<h4>✅ Suggestions:</h4><ul>';
+                recs.suggestions.forEach(suggestion => {
+                    html += `<li>${suggestion}</li>`;
+                });
+                html += '</ul>';
+            }
+
+            if (recs.recommendations_by_category) {
+                html += '<div class="category-recommendations">';
+                Object.entries(recs.recommendations_by_category).forEach(([category, content]) => {
+                    html += `
+                        <h4>📚 ${content.title}</h4>
+                        <ul>
+                    `;
+                    content.tips.slice(0, 3).forEach(tip => {
+                        html += `<li>${tip}</li>`;
+                    });
+                    html += '</ul>';
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+
+            document.getElementById('predictionContent').innerHTML = html;
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
